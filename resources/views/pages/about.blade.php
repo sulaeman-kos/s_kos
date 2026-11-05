@@ -16,17 +16,17 @@
                 </svg>
             </div>
             <div class="position-relative z-index-1">
-                <h1 class="display-3 fw-bold mb-3 text-primary">About <span class="text-dark">{{ $profile->name }}</span>
+                <h1 class="display-3 fw-bold mb-3 text-primary">Tentang <span class="text-dark">{{ $profile->name }}</span>
                 </h1>
                 <p class="lead text-muted mb-4 px-md-5">
                     {{ $profile->slogan }}
                 </p>
                 <div class="d-flex justify-content-center gap-3">
                     <a href="{{ route('rooms.index') }}" class="btn btn-primary btn-lg px-4 py-3 fw-bold rounded-3 shadow">
-                        <i class="bi bi-house-door me-2"></i>View Our Rooms
+                        <i class="bi bi-house-door me-2"></i>Jelajahi kos
                     </a>
-                    <a href="#contact" class="btn btn-outline-primary btn-lg px-4 py-3 fw-bold rounded-3">
-                        <i class="bi bi-chat-dots me-2"></i>Contact Us
+                    <a href="{{ route('register', ['role' => 'owner']) }}" class="btn btn-outline-primary btn-lg px-4 py-3 fw-bold rounded-3">
+                        <i class="bi bi-person-plus me-2"></i>Daftar sebagai pemilik
                     </a>
                 </div>
             </div>
@@ -44,18 +44,18 @@
                         <div class="d-flex align-items-center">
                             <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2"
                                 style="width: 40px; height: 40px;">
-                                <i class="fa-solid fa-award fs-4"></i>
+                                <i class="fa-solid fa-house fs-4"></i>
                             </div>
                             <div>
-                                <h6 class="mb-0 fw-bold">Trusted Since 2012</h6>
-                                <small class="text-muted">Over 500 happy tenants</small>
+                                <h6 class="mb-0 fw-bold">Satu marketplace, banyak pemilik</h6>
+                                <small class="text-muted">Cari kos lintas kota</small>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
             <div class="col-lg-6">
-                <h2 class="fw-bold mb-4">Our Story</h2>
+                <h2 class="fw-bold mb-4">Cerita platform</h2>
                 <p class="lead text-muted">{{ $profile->description }}</p>
                 <p class="fs-5 mb-4">
                     {{ $profile->story }}
@@ -67,7 +67,7 @@
         <div class="bg-light py-5 rounded-4 mb-5">
             <div class="container">
                 <div class="text-center mb-5">
-                    <h2 class="fw-bold mb-3">Our Core Values</h2>
+                    <h2 class="fw-bold mb-3">Nilai kami</h2>
                     <p class="text-muted mx-auto" style="max-width: 700px;">
                         Principles that guide everything we do at {{ $profile->name }}
                     </p>
@@ -94,7 +94,7 @@
         <!-- Testimonials -->
         <div class="mb-5">
             <div class="text-center mb-5">
-                <h2 class="fw-bold mb-3">What Our Tenants Say</h2>
+                <h2 class="fw-bold mb-3">Cerita komunitas</h2>
                 <p class="text-muted mx-auto" style="max-width: 700px;">
                     Real experiences from our valued community members
                 </p>

@@ -22,7 +22,7 @@
                             </div>
                         @endif
 
-                        <form method="POST" action="">
+                        <form method="POST" action="{{ route('register.store') }}">
                             @csrf
 
                             <div class="mb-3">
@@ -41,6 +41,17 @@
                                     class="form-control @error('email') is-invalid @enderror" name="email"
                                     value="{{ old('email') }}" required>
                                 @error('email')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="role" class="form-label">Saya ingin</label>
+                                <select id="role" name="role" class="form-select @error('role') is-invalid @enderror" required>
+                                    <option value="tenant" {{ old('role', request('role')) === 'tenant' ? 'selected' : '' }}>Mencari dan menyewa kos</option>
+                                    <option value="owner" {{ old('role', request('role')) === 'owner' ? 'selected' : '' }}>Mendaftarkan kos sebagai pemilik</option>
+                                </select>
+                                @error('role')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>

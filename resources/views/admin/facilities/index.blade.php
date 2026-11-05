@@ -1,6 +1,7 @@
 @extends('layouts.admin')
 
 @section('content')
+    @php($facilityRoutePrefix = auth()->user()->role === 'owner' ? 'owner.facilities.' : 'admin.facilities.')
     <style>
         body {
             background-color: #f8f9fa;
@@ -18,8 +19,8 @@
 
     <div class="container mt-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <h3 class="fw-bold">Daftar Fasilitas</h3>
-            <a href="{{ route('admin.facilities.create') }}" class="btn btn-primary">
+            <h3 class="fw-bold">Fasilitas Kamar Saya</h3>
+            <a href="{{ route($facilityRoutePrefix . 'create') }}" class="btn btn-primary">
                 <i class="bi bi-plus-circle"></i> Tambah Fasilitas
             </a>
         </div>
@@ -46,10 +47,10 @@
                             <p class="card-text flex-grow-1">{{ Str::limit($facility->description, 100) }}</p>
 
                             <div class="mt-auto d-flex flex-column gap-2">
-                                <a href="{{ route('admin.facilities.edit', $facility->id) }}"
+                                <a href="{{ route($facilityRoutePrefix . 'edit', $facility->id) }}"
                                     class="btn btn-warning btn-sm w-100">Edit</a>
                                 <form id="delete-form-{{ $facility->id }}"
-                                    action="{{ route('admin.facilities.destroy', $facility->id) }}" method="POST"
+                                    action="{{ route($facilityRoutePrefix . 'destroy', $facility->id) }}" method="POST"
                                     class="w-100">
                                     @csrf
                                     @method('DELETE')

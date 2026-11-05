@@ -7,6 +7,26 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Alur Marketplace S-Kos
+
+- Pemilik mendaftar dengan pilihan **Mendaftarkan kos sebagai pemilik**, lalu mengisi nama listing, kota/kabupaten, alamat, harga, ukuran, deskripsi, status, dan foto.
+- Owner memiliki dashboard, profil bisnis dan halaman publik sendiri. Pesan dari halaman profil/listing masuk ke inbox owner terkait; pesan antar-owner terisolasi.
+- Branding dan konten umum marketplace tetap dikelola admin; profil bisnis, listing, fasilitas, review, booking, dan pesan listing dikelola oleh masing-masing owner.
+- Calon penyewa mendaftar sebagai pencari kos. Booking hanya dapat dikirim setelah login dan tersimpan pada akun penyewa.
+- Setelah pembayaran booking terkonfirmasi, listing otomatis berubah menjadi **occupied** dan penyewa dapat memberi satu review dengan rating kamar dan lingkungan kos terpisah.
+- Pemilik hanya dapat melihat dan mengubah listing miliknya; admin lama tetap menggunakan dashboard admin.
+- Owner juga dapat mengelola fasilitas tiap kamar dari menu **Fasilitas kamar**. Fasilitas hanya bisa dikaitkan ke listing milik owner yang sedang login.
+
+### Midtrans dan pencairan owner
+
+1. Isi `MIDTRANS_SERVER_KEY` di `.env` dengan Server Key dari Midtrans MAP. Integrasi memakai Snap redirect URL sehingga Client Key tidak digunakan. Mulai dari Sandbox (`MIDTRANS_IS_PRODUCTION=false`); pindah ke produksi hanya setelah akun production aktif.
+2. Jalankan `php artisan migrate` untuk membuat tabel transaksi dan permintaan penarikan.
+3. Atur **Payment Notification URL** di dashboard Midtrans ke `https://<domain>/midtrans/notifications`. Endpoint ini harus dapat diakses dari internet publik; gunakan HTTPS untuk produksi.
+4. Booking baru membuat Snap checkout dengan total harga bulanan dikalikan seluruh durasi sewa yang dipilih. Status diperbarui dari webhook Midtrans yang signature dan jumlahnya valid; saat penyewa kembali ke aplikasi, status juga diperiksa langsung ke Midtrans Status API. Karena itu alur kembali dapat memperbarui status saat pengembangan di localhost, walaupun webhook tetap memerlukan URL publik.
+5. Saldo owner bertambah setelah transaksi lunas. Owner mengajukan nominal penarikan dan rekening bank; data rekening terenkripsi dalam database. Admin melakukan transfer secara manual, lalu menandai permintaan sebagai dibayar dan menyimpan referensi transfer di dashboard. Penolakan admin melepaskan kembali saldo yang ditahan.
+
+Midtrans Snap menerima pembayaran; payout otomatis Midtrans Iris tidak diaktifkan. Pastikan saldo merchant, prosedur rekonsiliasi/refund, ketentuan biaya, dan persetujuan legal untuk menahan serta meneruskan dana telah disiapkan sebelum produksi.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

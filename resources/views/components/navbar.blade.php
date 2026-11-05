@@ -19,20 +19,31 @@
                     <ul class="navbar-nav ms-auto">
                         <li class="nav-item">
                             <a class="nav-link nav-btn {{ request()->routeIs('home') ? 'active' : '' }}"
-                                href="{{ route('home') }}">Home</a>
+                            href="{{ route('home') }}">Beranda</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link nav-btn {{ request()->routeIs('rooms.*') ? 'active' : '' }}"
-                                href="{{ route('rooms.index') }}">Rooms</a>
+                            href="{{ route('rooms.index') }}">Cari kos</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link nav-btn {{ request()->routeIs('about') ? 'active' : '' }}"
-                                href="{{ route('about') }}">About</a>
+                            href="{{ route('about') }}">Tentang</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link nav-btn {{ request()->routeIs('contact') ? 'active' : '' }}"
-                                href="{{ route('contact') }}">Contact</a>
+                            href="{{ route('contact') }}">Kontak</a>
                         </li>
+                        @guest
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('register', ['role' => 'owner']) }}">Pasang kos</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('login') }}">Masuk</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('register') }}">Daftar</a>
+                            </li>
+                        @endguest
                         @auth
                             <li class="nav-item dropdown">
                                 <a id="navbarDropdown" class="nav-link dropdown-toggle" href="#" role="button"
@@ -41,7 +52,16 @@
                                 </a>
 
                                 <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-                                    <a href="{{ route('admin.dashboard') }}" class="dropdown-item">Dashboard</a>
+                                    @if (Auth::user()->role === 'admin')
+                                        <a href="{{ route('admin.dashboard') }}" class="dropdown-item">Dashboard</a>
+                                    @elseif (Auth::user()->role === 'owner')
+                                        <a href="{{ route('owner.dashboard') }}" class="dropdown-item">Dashboard pemilik</a>
+                                        @if (Auth::user()->ownerProfile)
+                                            <a href="{{ route('owners.show', Auth::user()->ownerProfile->slug) }}" class="dropdown-item">Halaman publik saya</a>
+                                        @endif
+                                    @else
+                                        <a href="{{ route('bookings.mine') }}" class="dropdown-item">Booking saya</a>
+                                    @endif
                                     <a class="dropdown-item" href="{{ route('logout') }}"
                                         onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                                         {{ __('Logout') }}

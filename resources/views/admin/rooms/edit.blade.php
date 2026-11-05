@@ -1,32 +1,34 @@
 @extends('layouts.admin')
 
 @section('content')
+    @php($roomRoutePrefix = auth()->user()->role === 'owner' ? 'owner.rooms.' : 'admin.rooms.')
     <div class="container mt-4">
-        <h3>Edit Kamar</h3>
+        <h3>Edit Listing Kos</h3>
 
-        <form action="{{ route('admin.rooms.update', $room->id) }}" method="POST" enctype="multipart/form-data">
+        <form action="{{ route($roomRoutePrefix . 'update', $room->id) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+                </div>
+            @endif
+
             <div class="mb-3">
-                <label for="name" class="form-label">Nama Kamar</label>
+                <label for="name" class="form-label">Nama kos / kamar</label>
                 <input type="text" name="name" id="name" class="form-control" required
                     value="{{ old('name', $room->name) }}">
             </div>
-            <input type="hidden" name="slug" id="slug" value="{{ old('slug', $room->slug) }}">
-
-            <script>
-                document.getElementById('name').addEventListener('input', function() {
-                    const slug = this.value
-                        .toLowerCase()
-                        .trim()
-                        .replace(/\s+/g, '-')
-                        .replace(/-+/g, '-')
-                    .replace(/[^a-z0-9\s-]/g, '');
-
-                    document.getElementById('slug').value = slug;
-                });
-            </script>
+            <div class="mb-3">
+                <label for="city" class="form-label">Kota / Kabupaten</label>
+                <input type="text" name="city" id="city" class="form-control" required
+                    value="{{ old('city', $room->city) }}">
+            </div>
+            <div class="mb-3">
+                <label for="address" class="form-label">Alamat lengkap</label>
+                <textarea name="address" id="address" class="form-control" rows="2" required>{{ old('address', $room->address) }}</textarea>
+            </div>
 
             <div class="mb-3">
                 <label for="price" class="form-label">Harga (Rp)</label>
@@ -67,7 +69,7 @@
 
             <div class="d-grid gap-2">
                 <button class="btn btn-success">Simpan</button>
-                <a href="{{ route('admin.rooms.index') }}" class="btn btn-secondary">Batal</a>
+                <a href="{{ route($roomRoutePrefix . 'index') }}" class="btn btn-secondary">Batal</a>
             </div>
         </form>
     </div>

@@ -11,7 +11,7 @@
                     @method('PUT')
 
                     <div class="mb-3">
-                        <label for="name" class="form-label">Nama Kos</label>
+                        <label for="name" class="form-label">Nama platform</label>
                         <input type="text" class="form-control" id="name" name="name"
                             value="{{ old('name', $profile->name) }}" required>
                         @error('name')
@@ -20,7 +20,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="slogan" class="form-label">Slogan</label>
+                        <label for="slogan" class="form-label">Slogan marketplace</label>
                         <textarea class="form-control" id="slogan" name="slogan" rows="3">{{ old('slogan', $profile->slogan) }}</textarea>
                         @error('slogan')
                             <div class="text-danger">{{ $message }}</div>
@@ -28,7 +28,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="description" class="form-label">Deskripsi</label>
+                        <label for="description" class="form-label">Deskripsi platform</label>
                         <textarea class="form-control" id="description" name="description" rows="3">{{ old('description', $profile->description) }}</textarea>
                         @error('description')
                             <div class="text-danger">{{ $message }}</div>
@@ -36,7 +36,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="story" class="form-label">Asal Usul</label>
+                        <label for="story" class="form-label">Tentang platform</label>
                         <textarea class="form-control" id="story" name="story" rows="2" required>{{ old('story', $profile->story) }}</textarea>
                         @error('story')
                             <div class="text-danger">{{ $message }}</div>
@@ -44,7 +44,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="logo_path" class="form-label">Logo Baru</label>
+                        <label for="logo_path" class="form-label">Logo platform</label>
                         <input type="file" class="form-control" id="logo_path" name="logo_path" accept="image/*">
                         <small class="form-text text-muted">Kosongkan jika tidak ingin mengganti logo.</small>
 
@@ -61,7 +61,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="photo_path" class="form-label">Foto Baru</label>
+                        <label for="photo_path" class="form-label">Foto platform</label>
                         <input type="file" class="form-control" id="photo_path" name="photo_path" accept="image/*">
                         <small class="form-text text-muted">Kosongkan jika tidak ingin mengganti foto.</small>
 
@@ -78,7 +78,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="video_path" class="form-label">Video Baru</label>
+                        <label for="video_path" class="form-label">Video platform</label>
                         <input type="file" class="form-control" id="video_path" name="video_path" accept="video/*">
                         <small class="form-text text-muted">Kosongkan jika tidak ingin mengganti video.</small>
 

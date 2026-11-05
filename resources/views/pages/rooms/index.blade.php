@@ -3,11 +3,20 @@
     <div class="container py-5">
         <div class="text-center mb-5">
             <h1 class="display-4 fw-bold mb-3">
-                <span class="text-primary">Our Premium Rooms</span>
+                <span class="text-primary">Temukan Kos di Berbagai Daerah</span>
             </h1>
             <p class="lead text-muted mx-auto" style="max-width: 700px;">
-                Discover comfortable and well-equipped rooms designed for your convenience and relaxation
+                Cari kos berdasarkan nama, kota, atau alamat.
             </p>
+            <form action="{{ route('rooms.index') }}" method="GET" class="row g-2 justify-content-center mx-auto" style="max-width: 700px;">
+                <div class="col">
+                    <input type="search" name="search" value="{{ request('search') }}" class="form-control form-control-lg"
+                        placeholder="Contoh: Bandung, Yogyakarta, atau nama kos" aria-label="Cari kos">
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-primary btn-lg" type="submit">Cari</button>
+                </div>
+            </form>
         </div>
 
         <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
@@ -42,6 +51,9 @@
                                     <i class="bi bi-rulers me-2"></i>
                                     <span>{{ $room->size }} m²</span>
                                 </div>
+                                @if ($room->city)
+                                    <p class="text-muted mb-3"><i class="bi bi-geo-alt me-1"></i>{{ $room->city }}</p>
+                                @endif
 
                                 <p class="card-text text-muted mb-4"
                                     style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
@@ -74,8 +86,8 @@
                 <div class="col-12">
                     <div class="text-center py-5 bg-light rounded-4">
                         <i class="bi bi-house-door display-1 text-secondary mb-3"></i>
-                        <h3 class="text-muted mb-2">No rooms available</h3>
-                        <p class="text-muted">Check back later for new room listings</p>
+                        <h3 class="text-muted mb-2">Belum ada listing yang cocok</h3>
+                        <p class="text-muted">Coba kata kunci atau kota lain.</p>
                     </div>
                 </div>
             @endforelse

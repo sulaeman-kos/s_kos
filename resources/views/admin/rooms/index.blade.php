@@ -1,6 +1,7 @@
 @extends('layouts.admin')
 
 @section('content')
+@php($roomRoutePrefix = auth()->user()->role === 'owner' ? 'owner.rooms.' : 'admin.rooms.')
 <style>
     body {
         background-color: #f8f9fa;
@@ -16,9 +17,9 @@
 
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="fw-bold">Daftar Kamar</h3>
-        <a href="{{ route('admin.rooms.create') }}" class="btn btn-primary">
-            <i class="bi bi-plus-circle"></i> Tambah Kamar
+        <h3 class="fw-bold">Listing Kos Saya</h3>
+        <a href="{{ route($roomRoutePrefix . 'create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Tambah Listing
         </a>
     </div>
 
@@ -40,12 +41,13 @@
 
                     <div class="card-body d-flex flex-column">
                         <h5 class="card-title">{{ $room->name }}</h5>
+                        <p class="text-muted mb-2">{{ $room->city }}</p>
                         <p class="card-text flex-grow-1">{{ Str::limit($room->description, 100) }}</p>
 
                         <div class="mt-auto d-flex">
                             <div class="d-flex flex-column gap-2 w-100">
-                                <a href="{{ route('admin.rooms.edit', $room->id) }}" class="btn btn-warning btn-sm">Edit</a>
-                                <form id="delete-form-{{ $room->id }}" action="{{ route('admin.rooms.destroy', $room->id) }}" method="POST">
+                                <a href="{{ route($roomRoutePrefix . 'edit', $room->id) }}" class="btn btn-warning btn-sm">Edit</a>
+                                <form id="delete-form-{{ $room->id }}" action="{{ route($roomRoutePrefix . 'destroy', $room->id) }}" method="POST">
                                     @csrf
                                     @method('DELETE')
                                     <button type="button" class="btn btn-danger btn-sm w-100" onclick="confirmDelete({{ $room->id }})">

@@ -21,15 +21,17 @@ class HomeController extends Controller
     {
         $profile = Profile::first();
         $contact = Contact::first();
-        $featuredRooms = Room::with('facilities')
-                        // ->where('is_featured', true)
-                        ->where('status', 'available')
-                        ->orderBy('price', 'asc')
-                        ->take(3)
-                        ->get();
-        $whychooseuss = WhyChooseUs::all();
-        $testimonials = Testimonial::all();
-        return view('index', compact('profile', 'contact', 'featuredRooms', 'whychooseuss', 'testimonials'));
+        $featuredRooms = Room::with(['facilities', 'owner.ownerProfile'])
+            ->withAvg('reviews', 'rating')
+            ->withAvg('reviews', 'environment_rating')
+            ->where('status', 'available')
+            ->orderBy('price')
+            ->take(6)
+            ->get();
+        $ownerCount = User::where('role', 'owner')->whereHas('rooms')->count();
+        $roomCount = Room::where('status', 'available')->count();
+
+        return view('index', compact('profile', 'contact', 'featuredRooms', 'ownerCount', 'roomCount'));
     }
     public function about()
     {

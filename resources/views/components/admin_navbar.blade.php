@@ -1,6 +1,6 @@
         <nav class="navbar navbar-expand-md navbar-light bg-white shadow-sm">
             <div class="container">
-                <a class="navbar-brand" href="{{ route('admin.dashboard') }}">
+                <a class="navbar-brand" href="{{ Auth::user()->role === 'owner' ? route('owner.dashboard') : route('admin.dashboard') }}">
                     {{ $profile->name }}
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
@@ -13,13 +13,43 @@
                     <!-- Left Side Of Navbar -->
                     <ul class="navbar-nav me-auto">
                         @auth
+                            @if (Auth::user()->role === 'owner')
+                                <li class="nav-item">
+                                    <a class="nav-link nav-btn {{ request()->routeIs('owner.dashboard') ? 'active' : '' }}"
+                                        href="{{ route('owner.dashboard') }}">Dashboard</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link nav-btn {{ request()->routeIs('owner.profile.*') ? 'active' : '' }}"
+                                        href="{{ route('owner.profile.edit') }}">Profil bisnis</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link nav-btn {{ request()->routeIs('owner.rooms.*') ? 'active' : '' }}"
+                                        href="{{ route('owner.rooms.index') }}">Listing kos saya</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link nav-btn {{ request()->routeIs('owner.bookings.*') ? 'active' : '' }}"
+                                        href="{{ route('owner.bookings.index') }}">Permintaan booking</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link nav-btn {{ request()->routeIs('owner.messages.*') ? 'active' : '' }}"
+                                        href="{{ route('owner.messages.index') }}">Pesan masuk</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link nav-btn {{ request()->routeIs('owner.facilities.*') ? 'active' : '' }}"
+                                        href="{{ route('owner.facilities.index') }}">Fasilitas kamar</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link nav-btn {{ request()->routeIs('owner.withdrawals.*') ? 'active' : '' }}"
+                                        href="{{ route('owner.withdrawals.index') }}">Saldo & penarikan</a>
+                                </li>
+                            @else
                             <li class="nav-item">
                                 <a class="nav-link nav-btn {{ request()->routeIs('admin.profile.*') ? 'active' : '' }}"
-                                    href="{{ route('admin.profile.index') }}">Profile</a>
+                                    href="{{ route('admin.profile.index') }}">Platform brand</a>
                             </li>
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button"
-                                    aria-expanded="false">Content</a>
+                                    aria-expanded="false">Marketplace content</a>
                                 <ul class="dropdown-menu">
                                     <li>
                                         <a class="dropdown-item {{ request()->routeIs('admin.contact.*') ? 'active' : '' }}"
@@ -41,6 +71,10 @@
                                         <a class="dropdown-item {{ request()->routeIs('admin.why.*') ? 'active' : '' }}"
                                             href="{{ route('admin.why.index') }}">Why Choose Us</a>
                                     </li>
+                                    <li>
+                                        <a class="dropdown-item {{ request()->routeIs('admin.messages.*') ? 'active' : '' }}"
+                                            href="{{ route('admin.messages.index') }}">Pesan platform</a>
+                                    </li>
                                     {{-- <li>
                                     <hr class="dropdown-divider">
                                 </li>
@@ -60,8 +94,12 @@
                                     href="{{ route('admin.bookings.index') }}">Booking</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link nav-btn {{ request()->routeIs('admin.messages.*') ? 'active' : '' }}"
-                                    href="{{ route('admin.messages.index') }}">Message</a>
+                                <a class="nav-link nav-btn {{ request()->routeIs('admin.payments.*') ? 'active' : '' }}"
+                                    href="{{ route('admin.payments.index') }}">Transaksi Midtrans</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-btn {{ request()->routeIs('admin.withdrawals.*') ? 'active' : '' }}"
+                                    href="{{ route('admin.withdrawals.index') }}">Penarikan owner</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link nav-btn {{ request()->routeIs('admin.privacy.*') ? 'active' : '' }}"
@@ -71,6 +109,7 @@
                                 <a class="nav-link nav-btn {{ request()->routeIs('admin.terms.*') ? 'active' : '' }}"
                                     href="{{ route('admin.terms.index') }}">Terms & Conditions</a>
                             </li>
+                            @endif
                         @endauth
                     </ul>
 

@@ -12,10 +12,21 @@ class Booking extends Model
         'email',
         'duration',
         'room_id',
+        'user_id',
     ];
 
     public function room()
     {
         return $this->belongsTo(Room::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
     }
 }

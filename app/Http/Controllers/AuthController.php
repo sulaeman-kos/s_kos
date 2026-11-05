@@ -14,15 +14,18 @@ class AuthController extends Controller
     public function login()
     {
         if (Auth::check()) {
-            return redirect()->route('admin.dashboard');
+            return redirect()->to($this->redirectPathForRole(Auth::user()->role));
         }
+
         return view('auth.login');
     }
+
     public function register()
     {
         if (Auth::check()) {
-            return redirect()->route('admin.dashboard');
+            return redirect()->to($this->redirectPathForRole(Auth::user()->role));
         }
+
         return view('auth.register');
     }
 
@@ -36,7 +39,6 @@ class AuthController extends Controller
         return redirect('/login');
     }
 
-
     public function authenticate(Request $request)
     {
         $credentials = $request->validate([
@@ -48,7 +50,8 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $remember)) {
             $request->session()->regenerate();
-            return redirect()->intended('/admin/dashboard');
+
+            return redirect()->intended($this->redirectPathForRole(Auth::user()->role));
         }
 
         return back()->withErrors([
@@ -62,17 +65,28 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
+            'role' => ['required', 'in:tenant,owner'],
         ]);
 
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
+            'role' => $validated['role'],
         ]);
 
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->intended('/admin/dashboard');
+        return redirect()->intended($this->redirectPathForRole($user->role));
+    }
+
+    private function redirectPathForRole(string $role): string
+    {
+        return match ($role) {
+            'admin' => route('admin.dashboard'),
+            'owner' => route('owner.dashboard'),
+            default => route('home'),
+        };
     }
 }
