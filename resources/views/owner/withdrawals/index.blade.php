@@ -14,7 +14,7 @@
         <div class="card border-0 shadow-sm mb-4">
             <div class="card-body">
                 <div class="row">
-                    <div class="col-md-6"><p class="text-muted mb-1">Penghasilan dari pembayaran lunas</p><p class="h4 fw-bold">Rp {{ number_format($earned, 0, ',', '.') }}</p></div>
+                    <div class="col-md-6"><p class="text-muted mb-1">Penghasilan bersih (setelah komisi S'Kos)</p><p class="h4 fw-bold">Rp {{ number_format($earned, 0, ',', '.') }}</p></div>
                     <div class="col-md-6"><p class="text-muted mb-1">Saldo yang dapat ditarik</p><p class="h4 fw-bold text-success">Rp {{ number_format($availableBalance, 0, ',', '.') }}</p></div>
                 </div>
                 <p class="small text-muted mb-0">Permintaan penarikan akan diperiksa dan dibayarkan manual oleh admin. Rekening disimpan terenkripsi.</p>

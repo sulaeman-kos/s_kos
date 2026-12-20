@@ -42,10 +42,24 @@
                     <div class="card-body d-flex flex-column">
                         <h5 class="card-title">{{ $room->name }}</h5>
                         <p class="text-muted mb-2">{{ $room->city }}</p>
+                        @if ($room->is_verified)
+                            <span class="badge bg-success mb-2 align-self-start"><i class="bi bi-patch-check-fill"></i> Terverifikasi</span>
+                        @else
+                            <span class="badge bg-secondary mb-2 align-self-start">Belum diverifikasi</span>
+                        @endif
                         <p class="card-text flex-grow-1">{{ Str::limit($room->description, 100) }}</p>
 
                         <div class="mt-auto d-flex">
                             <div class="d-flex flex-column gap-2 w-100">
+                                @if (auth()->user()->role === 'admin')
+                                    <form action="{{ route('admin.rooms.verify', $room->id) }}" method="POST">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button class="btn btn-sm w-100 {{ $room->is_verified ? 'btn-outline-secondary' : 'btn-success' }}">
+                                            {{ $room->is_verified ? 'Cabut verifikasi' : 'Verifikasi listing' }}
+                                        </button>
+                                    </form>
+                                @endif
                                 <a href="{{ route($roomRoutePrefix . 'edit', $room->id) }}" class="btn btn-warning btn-sm">Edit</a>
                                 <form id="delete-form-{{ $room->id }}" action="{{ route($roomRoutePrefix . 'destroy', $room->id) }}" method="POST">
                                     @csrf

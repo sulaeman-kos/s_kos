@@ -33,11 +33,14 @@ class MidtransPaymentService
             throw new PaymentGatewayException('Jumlah pembayaran tidak valid.');
         }
 
+        $split = Payment::splitAmount($amount);
         $payment = Payment::create([
             'booking_id' => $booking->id,
             'owner_id' => $booking->room->owner_id,
             'order_id' => 'SKOS-'.$booking->id.'-'.Str::upper(Str::random(10)),
             'gross_amount' => $amount,
+            'platform_fee' => $split['platform_fee'],
+            'owner_amount' => $split['owner_amount'],
             'status' => 'pending',
         ]);
 

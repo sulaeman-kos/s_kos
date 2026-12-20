@@ -14,6 +14,8 @@
                         <th>Kos</th>
                         <th>Owner</th>
                         <th>Jumlah</th>
+                        <th>Komisi S'Kos</th>
+                        <th>Bagian Owner</th>
                         <th>Status</th>
                         <th>Metode</th>
                     </tr>
@@ -27,6 +29,8 @@
                             <td>{{ $payment->booking?->room?->name ?? 'Listing dihapus' }}</td>
                             <td>{{ $payment->owner?->name ?? '—' }}</td>
                             <td>Rp {{ number_format($payment->gross_amount, 0, ',', '.') }}</td>
+                            <td>Rp {{ number_format($payment->platform_fee ?? 0, 0, ',', '.') }}</td>
+                            <td>Rp {{ number_format($payment->owner_amount ?? $payment->gross_amount, 0, ',', '.') }}</td>
                             <td>
                                 <span class="badge {{ $payment->status === 'paid' ? 'bg-success' : ($payment->status === 'pending' ? 'bg-warning text-dark' : 'bg-secondary') }}">
                                     {{ ucfirst($payment->status) }}
@@ -38,7 +42,7 @@
                             <td>{{ $payment->payment_type ?? '—' }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="8" class="text-center text-muted py-4">Belum ada transaksi.</td></tr>
+                        <tr><td colspan="10" class="text-center text-muted py-4">Belum ada transaksi.</td></tr>
                     @endforelse
                 </tbody>
             </table>

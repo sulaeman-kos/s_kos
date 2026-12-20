@@ -6,15 +6,56 @@
                 <span class="text-primary">Temukan Kos di Berbagai Daerah</span>
             </h1>
             <p class="lead text-muted mx-auto" style="max-width: 700px;">
-                Cari kos berdasarkan nama, kota, atau alamat.
+                Cari kos berdasarkan nama, kota, harga, atau fasilitas.
             </p>
-            <form action="{{ route('rooms.index') }}" method="GET" class="row g-2 justify-content-center mx-auto" style="max-width: 700px;">
-                <div class="col">
+            <form action="{{ route('rooms.index') }}" method="GET" class="row g-2 mx-auto text-start" style="max-width: 900px;">
+                <div class="col-12 col-md-8">
                     <input type="search" name="search" value="{{ request('search') }}" class="form-control form-control-lg"
                         placeholder="Contoh: Bandung, Yogyakarta, atau nama kos" aria-label="Cari kos">
                 </div>
-                <div class="col-auto">
-                    <button class="btn btn-primary btn-lg" type="submit">Cari</button>
+                <div class="col-6 col-md-2">
+                    <input type="number" name="min_price" min="0" value="{{ request('min_price') }}" class="form-control"
+                        placeholder="Harga min" aria-label="Harga minimum">
+                </div>
+                <div class="col-6 col-md-2">
+                    <input type="number" name="max_price" min="0" value="{{ request('max_price') }}" class="form-control"
+                        placeholder="Harga maks" aria-label="Harga maksimum">
+                </div>
+                <div class="col-6 col-md-3">
+                    <input type="text" name="city" value="{{ request('city') }}" class="form-control" placeholder="Kota" aria-label="Kota">
+                </div>
+                <div class="col-6 col-md-3">
+                    <input type="text" name="facility" value="{{ request('facility') }}" class="form-control"
+                        placeholder="Fasilitas (mis. AC, WiFi)" aria-label="Fasilitas">
+                </div>
+                <div class="col-6 col-md-3">
+                    <select name="status" class="form-select" aria-label="Status">
+                        <option value="">Semua status</option>
+                        @foreach (['available' => 'Available', 'occupied' => 'Occupied', 'maintenance' => 'Maintenance'] as $value => $label)
+                            <option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <select name="sort" class="form-select" aria-label="Urutkan">
+                        @foreach (['latest' => 'Terbaru', 'price_asc' => 'Harga terendah', 'price_desc' => 'Harga tertinggi', 'rating' => 'Rating tertinggi'] as $value => $label)
+                            <option value="{{ $value }}" @selected(request('sort', 'latest') === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="verified" value="1" id="verified" @checked(request('verified'))>
+                        <label class="form-check-label" for="verified">
+                            <i class="bi bi-patch-check-fill text-success"></i> Hanya yang terverifikasi S'Kos
+                        </label>
+                    </div>
+                    <div class="d-flex gap-2">
+                        @if (request()->query())
+                            <a href="{{ route('rooms.index') }}" class="btn btn-outline-secondary">Reset</a>
+                        @endif
+                        <button class="btn btn-primary px-4" type="submit">Cari</button>
+                    </div>
                 </div>
             </form>
         </div>
@@ -28,6 +69,12 @@
                                 <img src="{{ $room->cover_image ? asset('storage/' . $room->cover_image) : asset('images/room-placeholder.jpg') }}"
                                     class="card-img-top room-image" alt="{{ $room->name }}"
                                     style="height: 220px; object-fit: cover;">
+
+                                @if ($room->is_verified)
+                                    <span class="position-absolute top-0 start-0 m-3 badge rounded-pill bg-success">
+                                        <i class="bi bi-patch-check-fill"></i> Terverifikasi
+                                    </span>
+                                @endif
 
                                 <!-- Status Badge -->
                                 <span
@@ -87,7 +134,7 @@
                     <div class="text-center py-5 bg-light rounded-4">
                         <i class="bi bi-house-door display-1 text-secondary mb-3"></i>
                         <h3 class="text-muted mb-2">Belum ada listing yang cocok</h3>
-                        <p class="text-muted">Coba kata kunci atau kota lain.</p>
+                        <p class="text-muted">Coba ubah kata kunci, rentang harga, atau filter lainnya.</p>
                     </div>
                 </div>
             @endforelse

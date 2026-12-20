@@ -73,6 +73,7 @@ Route::middleware(['check.auth', 'check.role:admin'])->prefix('admin')->name('ad
         Route::get('/edit/{id}', 'edit')->name('edit');
         Route::put('/{id}', 'update')->name('update');
         Route::delete('/{id}', 'destroy')->name('destroy');
+        Route::patch('/{id}/verify', 'verify')->name('verify');
     });
 
     Route::resource('facilities', FacilityManagementController::class)->except(['show']);

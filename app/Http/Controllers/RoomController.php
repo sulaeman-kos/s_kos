@@ -5,20 +5,26 @@ namespace App\Http\Controllers;
 use App\Models\Contact;
 use App\Models\Profile;
 use App\Models\Room;
+use Illuminate\Http\Request;
 
 class RoomController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $roomsQuery = Room::withAvg('reviews', 'rating');
-        if ($search = request('search')) {
-            $roomsQuery->where(function ($query) use ($search) {
-                $query->where('name', 'like', '%'.$search.'%')
-                    ->orWhere('city', 'like', '%'.$search.'%')
-                    ->orWhere('address', 'like', '%'.$search.'%');
-            });
-        }
-        $rooms = $roomsQuery->latest()->get();
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'city' => ['nullable', 'string', 'max:120'],
+            'min_price' => ['nullable', 'integer', 'min:0'],
+            'max_price' => ['nullable', 'integer', 'min:0'],
+            'facility' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', 'in:available,occupied,maintenance'],
+            'verified' => ['nullable', 'boolean'],
+            'sort' => ['nullable', 'in:latest,price_asc,price_desc,rating'],
+        ]);
+
+        $rooms = Room::withAvg('reviews', 'rating')
+            ->filter($filters)
+            ->get();
         $profile = Profile::first();
         $contact = Contact::first();
 

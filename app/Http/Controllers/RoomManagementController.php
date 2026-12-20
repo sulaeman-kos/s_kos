@@ -92,6 +92,16 @@ class RoomManagementController extends Controller
         $data = $request->only(['name', 'city', 'address', 'price', 'size', 'status', 'description']);
         $data['slug'] = $this->uniqueSlug($validated['name'], $validated['city'], $room->id);
 
+        // Jika owner mengubah data yang diverifikasi (lokasi/foto), status
+        // verifikasi dicabut agar admin memeriksa ulang.
+        $needsReverification = $room->is_verified
+            && $request->user()->role === 'owner'
+            && ($room->city !== $data['city']
+                || $room->address !== $data['address']
+                || $request->hasFile('cover_image')
+                || $request->hasFile('media')
+                || $request->filled('delete_media'));
+
         if ($request->has('delete_media')) {
             foreach ($request->delete_media as $mediaId) {
                 $media = Media::find($mediaId);
@@ -109,6 +119,10 @@ class RoomManagementController extends Controller
 
         $room->update($data);
 
+        if ($needsReverification) {
+            $room->forceFill(['is_verified' => false, 'verified_at' => null, 'verified_by' => null])->save();
+        }
+
         if ($request->hasFile('media')) {
             foreach ($request->file('media') as $index => $file) {
                 $filePath = $file->store('rooms', 'public');
@@ -123,7 +137,29 @@ class RoomManagementController extends Controller
             }
         }
 
-        return redirect($this->roomRoute('index'))->with('success', 'Data kamar berhasil diperbarui!');
+        return redirect($this->roomRoute('index'))->with('success', $needsReverification
+            ? 'Data kamar diperbarui. Verifikasi dicabut dan menunggu pemeriksaan ulang admin.'
+            : 'Data kamar berhasil diperbarui!');
+    }
+
+    /**
+     * Admin memverifikasi / mencabut verifikasi listing (S'Kos Verified).
+     * Route ini hanya terdaftar di grup admin.
+     */
+    public function verify($id)
+    {
+        $room = Room::findOrFail($id);
+        $verify = ! $room->is_verified;
+
+        $room->forceFill([
+            'is_verified' => $verify,
+            'verified_at' => $verify ? now() : null,
+            'verified_by' => $verify ? auth()->id() : null,
+        ])->save();
+
+        return back()->with('success', $verify
+            ? 'Listing "'.$room->name.'" berhasil diverifikasi.'
+            : 'Verifikasi listing "'.$room->name.'" dicabut.');
     }
 
     // 🔹 Hapus data kamar

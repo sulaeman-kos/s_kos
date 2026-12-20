@@ -72,7 +72,11 @@
                     <div class="card-body p-4">
                         <div class="d-flex justify-content-between align-items-start mb-4">
                             <div>
-                                <h1 class="h2 fw-bold mb-1">{{ $room->name }}</h1>
+                                <h1 class="h2 fw-bold mb-1">{{ $room->name }}
+                                    @if ($room->is_verified)
+                                        <span class="badge bg-success fs-6 align-middle" title="Informasi dan kondisi kos telah diverifikasi admin S'Kos"><i class="bi bi-patch-check-fill"></i> Terverifikasi</span>
+                                    @endif
+                                </h1>
                                 <p class="text-muted mb-0">
                                     <i class="fa-solid fa-map me-1"></i>
                                     {{ $room->city }}

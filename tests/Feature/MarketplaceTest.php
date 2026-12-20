@@ -681,3 +681,153 @@ test('room details show its submitted address and review summary', function () {
         ->assertSee('Jl. Merdeka No. 1')
         ->assertSee('Bandung');
 });
+
+
+function createSkosProfile(): Profile
+{
+    return Profile::create([
+        'name' => 'S-Kos',
+        'slogan' => 'Kos nyaman',
+        'description' => 'Deskripsi',
+        'story' => 'Cerita',
+        'logo_path' => 'logo.png',
+        'photo_path' => 'photo.png',
+    ]);
+}
+
+test('public listing can be filtered by price, city, facility, status and verification', function () {
+    createSkosProfile();
+    $cheap = createMarketplaceRoom(['name' => 'Kos Murah', 'slug' => 'kos-murah', 'price' => 800000, 'city' => 'Bandung']);
+    $mid = createMarketplaceRoom(['name' => 'Kos Menengah', 'slug' => 'kos-menengah', 'price' => 1500000, 'city' => 'Bandung']);
+    $far = createMarketplaceRoom(['name' => 'Kos Jogja', 'slug' => 'kos-jogja', 'price' => 1200000, 'city' => 'Yogyakarta', 'status' => 'occupied']);
+    $mid->forceFill(['is_verified' => true, 'verified_at' => now()])->save();
+    Facility::create(['room_id' => $mid->id, 'name' => 'AC', 'categories' => 'Kamar', 'description' => 'AC dalam kamar']);
+
+    $this->get(route('rooms.index', ['max_price' => 1000000]))
+        ->assertOk()->assertSee('Kos Murah')->assertDontSee('Kos Menengah')->assertDontSee('Kos Jogja');
+
+    $this->get(route('rooms.index', ['min_price' => 1000000, 'city' => 'Bandung']))
+        ->assertOk()->assertSee('Kos Menengah')->assertDontSee('Kos Murah')->assertDontSee('Kos Jogja');
+
+    $this->get(route('rooms.index', ['facility' => 'AC']))
+        ->assertOk()->assertSee('Kos Menengah')->assertDontSee('Kos Murah');
+
+    $this->get(route('rooms.index', ['status' => 'occupied']))
+        ->assertOk()->assertSee('Kos Jogja')->assertDontSee('Kos Murah');
+
+    $this->get(route('rooms.index', ['verified' => 1]))
+        ->assertOk()->assertSee('Kos Menengah')->assertSee('Terverifikasi')->assertDontSee('Kos Murah');
+
+    $this->get(route('rooms.index', ['sort' => 'price_asc']))
+        ->assertOk()->assertSeeInOrder(['Kos Murah', 'Kos Jogja', 'Kos Menengah']);
+
+    $this->get(route('rooms.index', ['status' => 'bukan-status']))->assertSessionHasErrors('status');
+});
+
+test('only an admin can verify a listing and the badge is shown publicly', function () {
+    createSkosProfile();
+    $owner = User::factory()->create(['role' => 'owner']);
+    $admin = User::factory()->create(['role' => 'admin']);
+    $room = createMarketplaceRoom(['owner_id' => $owner->id]);
+
+    $this->actingAs($owner)->patch(route('admin.rooms.verify', $room->id))->assertForbidden();
+    expect($room->fresh()->is_verified)->toBeFalse();
+
+    $this->actingAs($admin)->patch(route('admin.rooms.verify', $room->id))->assertRedirect();
+    expect($room->fresh()->is_verified)->toBeTrue()
+        ->and($room->fresh()->verified_by)->toBe($admin->id)
+        ->and($room->fresh()->verified_at)->not->toBeNull();
+
+    $this->get(route('rooms.show', $room->slug))->assertOk()->assertSee('Terverifikasi');
+
+    $this->actingAs($admin)->patch(route('admin.rooms.verify', $room->id))->assertRedirect();
+    expect($room->fresh()->is_verified)->toBeFalse()->and($room->fresh()->verified_at)->toBeNull();
+});
+
+test('an owner cannot verify their own listing through the edit form', function () {
+    $owner = User::factory()->create(['role' => 'owner']);
+    $room = createMarketplaceRoom(['owner_id' => $owner->id]);
+
+    $this->actingAs($owner)->put(route('owner.rooms.update', $room->id), [
+        'name' => $room->name,
+        'price' => $room->price,
+        'size' => $room->size,
+        'city' => $room->city,
+        'address' => $room->address,
+        'status' => 'available',
+        'description' => $room->description,
+        'is_verified' => 1,
+    ])->assertRedirect(route('owner.rooms.index'));
+
+    expect($room->fresh()->is_verified)->toBeFalse();
+});
+
+test('verification is revoked when an owner changes the verified location', function () {
+    $owner = User::factory()->create(['role' => 'owner']);
+    $room = createMarketplaceRoom(['owner_id' => $owner->id]);
+    $room->forceFill(['is_verified' => true, 'verified_at' => now()])->save();
+
+    $payload = [
+        'name' => $room->name,
+        'price' => 1600000,
+        'size' => $room->size,
+        'city' => $room->city,
+        'address' => $room->address,
+        'status' => 'available',
+        'description' => $room->description,
+    ];
+
+    // Mengubah harga saja tidak mencabut verifikasi.
+    $this->actingAs($owner)->put(route('owner.rooms.update', $room->id), $payload)->assertRedirect();
+    expect($room->fresh()->is_verified)->toBeTrue();
+
+    // Mengubah alamat mencabut verifikasi.
+    $this->actingAs($owner)->put(route('owner.rooms.update', $room->id), [...$payload, 'address' => 'Jl. Baru No. 9'])->assertRedirect();
+    expect($room->fresh()->is_verified)->toBeFalse()->and($room->fresh()->verified_by)->toBeNull();
+});
+
+test('commission is split from the booking amount and owners can only withdraw their net share', function () {
+    config(['skos.commission_rate' => 0.05]);
+
+    expect(Payment::splitAmount(4500000))->toBe(['platform_fee' => 225000, 'owner_amount' => 4275000]);
+
+    config(['skos.commission_rate' => 0]);
+    expect(Payment::splitAmount(1000000))->toBe(['platform_fee' => 0, 'owner_amount' => 1000000]);
+
+    $owner = User::factory()->create(['role' => 'owner']);
+    $tenant = User::factory()->create(['role' => 'tenant']);
+    $room = createMarketplaceRoom(['owner_id' => $owner->id]);
+    $booking = Booking::create([
+        'user_id' => $tenant->id,
+        'name' => $tenant->name,
+        'email' => $tenant->email,
+        'phone' => '08123456789',
+        'duration' => '3 months',
+        'room_id' => $room->id,
+    ]);
+    Payment::create([
+        'booking_id' => $booking->id,
+        'owner_id' => $owner->id,
+        'order_id' => 'SKOS-COMMISSION-1',
+        'gross_amount' => 1000000,
+        'platform_fee' => 50000,
+        'owner_amount' => 950000,
+        'status' => 'paid',
+        'paid_at' => now(),
+    ]);
+
+    // Saldo bersih 950.000, sehingga penarikan 960.000 ditolak.
+    $this->actingAs($owner)->post(route('owner.withdrawals.store'), [
+        'amount' => 960000,
+        'bank_name' => 'Bank Contoh',
+        'account_name' => 'Pemilik Kos',
+        'account_number' => '1234567890',
+    ])->assertSessionHasErrors('amount');
+
+    $this->actingAs($owner)->post(route('owner.withdrawals.store'), [
+        'amount' => 950000,
+        'bank_name' => 'Bank Contoh',
+        'account_name' => 'Pemilik Kos',
+        'account_number' => '1234567890',
+    ])->assertRedirect(route('owner.withdrawals.index'));
+});

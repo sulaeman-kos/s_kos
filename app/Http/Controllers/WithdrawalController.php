@@ -23,7 +23,7 @@ class WithdrawalController extends Controller
     {
         $owner = auth()->user();
         $profile = Profile::first();
-        $earned = (int) Payment::where('owner_id', $owner->id)->where('status', 'paid')->sum('gross_amount');
+        $earned = (int) Payment::where('owner_id', $owner->id)->where('status', 'paid')->sum(DB::raw('COALESCE(owner_amount, gross_amount)'));
         $reserved = (int) WithdrawalRequest::where('owner_id', $owner->id)
             ->whereIn('status', ['pending', 'paid'])
             ->sum('amount');
@@ -44,7 +44,7 @@ class WithdrawalController extends Controller
 
         $result = DB::transaction(function () use ($validated, $request) {
             $owner = User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
-            $earned = (int) Payment::where('owner_id', $owner->id)->where('status', 'paid')->sum('gross_amount');
+            $earned = (int) Payment::where('owner_id', $owner->id)->where('status', 'paid')->sum(DB::raw('COALESCE(owner_amount, gross_amount)'));
             $reserved = (int) WithdrawalRequest::where('owner_id', $owner->id)
                 ->whereIn('status', ['pending', 'paid'])
                 ->sum('amount');
